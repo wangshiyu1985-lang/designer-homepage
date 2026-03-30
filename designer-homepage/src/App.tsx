@@ -83,7 +83,7 @@ export default function App() {
     <div className="page">
       <header className="top">
         <a className="mark" href="#top" aria-label="回到顶部">
-          <span className="mark__sig">CW</span>
+          <span className="mark__sig">SY</span>
           <span className="mark__meta">
             <span className="mark__name">{profile.name}</span>
             <span className="mark__role">{profile.title}</span>
