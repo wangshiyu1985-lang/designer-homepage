@@ -1,30 +1,7 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useCallback, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-
-type Work = {
-  id: string
-  title: string
-  year: string
-  role: string
-  tags: string[]
-  summary: string
-  highlights: string[]
-  cover: string
-}
-
-type TimelineItem = {
-  range: string
-  org: string
-  title: string
-  bullets: string[]
-}
-
-type Note = {
-  id: string
-  title: string
-  kicker: string
-  body: string
-}
+import { Link } from 'react-router-dom'
+import { profile, timeline, works, notes } from './data'
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false)
@@ -72,196 +49,35 @@ function Icon({
   )
 }
 
-function Modal({
-  title,
-  open,
-  onClose,
-  children,
-  labelledBy,
-}: {
-  title: string
-  open: boolean
-  onClose: () => void
-  children: ReactNode
-  labelledBy: string
-}) {
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
-
-  if (!open) return null
-
-  return (
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
-      <button className="modal__backdrop" onClick={onClose} aria-label="关闭" />
-      <div className="modal__panel">
-        <div className="modal__top">
-          <h3 id={labelledBy} className="modal__title">
-            {title}
-          </h3>
-          <button className="btn btn--quiet" onClick={onClose}>
-            关闭 <span aria-hidden="true">⟡</span>
-          </button>
-        </div>
-        <div className="modal__body">{children}</div>
-      </div>
-    </div>
-  )
-}
-
 export default function App() {
   const reducedMotion = usePrefersReducedMotion()
-  const modalLabelId = useId()
-
-  const profile = useMemo(
-    () => ({
-      name: '王世昱',
-      en: 'Cyril Wang',
-      title: 'AI Design · 交互设计 · 设计体系',
-      location: '杭州',
-      status: '在职 · 寻求更好的机会',
-      intro:
-        '我关注 AI 与设计系统的交界：把模型能力变成可理解的界面，把交互与设计语言沉淀成团队能复用的体系。',
-      now:
-        '在职中，同时希望遇到更契合的团队与角色；近期聚焦 AI 产品体验、设计 token 与组件规范、关键流程的交互叙事。',
-      links: [
-        {
-          label: '邮箱',
-          value: 'liusuwang906@gmail.com',
-          href: 'mailto:liusuwang906@gmail.com',
-          icon: 'mail' as const,
-        },
-        { label: '城市', value: '杭州', href: '#', icon: 'pin' as const },
-        {
-          label: '方向',
-          value: 'AI / 交互 / 体系',
-          href: '#about',
-          icon: 'link' as const,
-        },
-      ],
-      punch:
-        '后现代主义对我不是装饰，而是一种态度：允许矛盾并把它排版得很美。',
-    }),
-    [],
-  )
-
-  const timeline = useMemo<TimelineItem[]>(
-    () => [
-      {
-        range: '2014 — 现在',
-        org: '萤石网络股份有限公司',
-        title: '设计师 → 高级体验设计师 → 设计 Leader → 资深设计经理',
-        bullets: [
-          '主导萤石云 App 体验升级与战略规划，实现 NPS 指标 260% 的增长。',
-          '主导萤石云存储服务的增长设计与电商整体框架重构，提升转化与可扩展性。',
-          '带领团队完成萤石云设计体系搭建、AI 工具应用与设计转型，推进协作效率与一致性。',
-        ],
-      },
-      {
-        range: '2011 — 2014',
-        org: '恒生电子股份有限公司',
-        title: '体验设计师',
-        bullets: [
-          '主导手机电子银行业务的方案框架搭建与升级，提升关键流程的可用性与一致性。',
-          '推动构建设计体系：组件规范、状态语义与交付对齐，支撑团队规模化协作。',
-        ],
-      },
-    ],
-    [],
-  )
-
-  const works = useMemo<Work[]>(
-    () => [
-      {
-        id: 'work-01',
-        title: 'AI模式下的萤石云框架重构',
-        year: '2026',
-        role: 'Design Lead',
-        tags: ['Design System', 'Tokens', 'Docs'],
-        summary:
-          '在AI产出内容的模式下用户需求的新探索',
-        cover: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=720&h=400&fit=crop&q=80',
-        highlights: [
-          '用 OKLCH 生成色阶与状态语义，统一浅/深色模式。',
-          '组件命名从“样式”切换到“意图”：降低跨职能沟通成本。',
-          '文档采用叙事路径：先给例子，再给规则。',
-        ],
-      },
-      {
-        id: 'work-02',
-        title: '数据驱动的增值服务增长故事',
-        year: '2025',
-        role: 'Product Designer',
-        tags: ['Dashboard', 'IA', 'Data'],
-        summary:
-          '将复杂运营数据解读为用户的行为路径',
-        cover: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=720&h=400&fit=crop&q=80',
-        highlights: [
-          '引入可折叠的密度层级（摘要/详情/深挖），减少认知拥堵。',
-          '表格与图表共享同一套语义颜色与对齐基线。',
-          '关键动作区采用“硬边框 + 软阴影”对比，避免按钮海。',
-        ],
-      },
-      {
-        id: 'work-03',
-        title: 'B端-为解决方案重生',
-        year: '2026',
-        role: 'Visual + Interaction',
-        tags: ['Web', 'Type', 'Motion'],
-        summary:
-          '围绕垂类行业打造行业基线体验的差异化',
-        cover: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=720&h=400&fit=crop&q=80',
-        highlights: [
-          '标题系统使用可变衬线，正文用几何无衬线保持清晰。',
-          '滚动时的微错位与分段进入，强调节奏而非炫技。',
-          '背景用噪点+网格，模拟纸张与印刷的触感。',
-        ],
-      },
-    ],
-    [],
-  )
-
-  const notes = useMemo<Note[]>(
-    () => [
-      {
-        id: 'n-01',
-        kicker: '方法',
-        title: '“可读的界面”不是极简，而是层级的诚实',
-        body:
-          '我更在意信息在视线里如何排队：标题像路标，正文像叙述，注释像耳语。让用户能用一秒钟做“扫读”，再用十秒钟做“理解”，最后用一分钟做“决策”。',
-      },
-      {
-        id: 'n-02',
-        kicker: '系统',
-        title: 'Token 不是规范，是团队共同语言的压缩格式',
-        body:
-          '当一个组件用同一套 token 在浅/深色、不同密度、不同平台保持语义一致，团队就不再讨论“这个蓝是不是更蓝”，而是讨论“这是信息还是警告”。',
-      },
-      {
-        id: 'n-03',
-        kicker: '审美',
-        title: '后现代主义的精致：矛盾、引用、与一点点幽默',
-        body:
-          '允许界面同时理性与情绪化：硬边框旁边放一块柔软的渐变；严肃的数据旁边留一句温柔的注释。克制地使用“破格”，让它成为记忆点而不是噪音。',
-      },
-    ],
-    [],
-  )
-
-  const [activeWorkId, setActiveWorkId] = useState<string | null>(null)
-  const activeWork = useMemo(
-    () => works.find((w) => w.id === activeWorkId) ?? null,
-    [activeWorkId, works],
-  )
 
   useEffect(() => {
     document.documentElement.dataset.motion = reducedMotion ? 'reduced' : 'ok'
   }, [reducedMotion])
+
+  const ticking = useRef(false)
+  const saveScroll = useCallback(() => {
+    if (!ticking.current) {
+      ticking.current = true
+      requestAnimationFrame(() => {
+        sessionStorage.setItem('homeScroll', String(window.scrollY))
+        ticking.current = false
+      })
+    }
+  }, [])
+
+  useEffect(() => {
+    const saved = sessionStorage.getItem('homeScroll')
+    if (saved) {
+      const y = parseInt(saved, 10)
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => window.scrollTo(0, y))
+      })
+    }
+    window.addEventListener('scroll', saveScroll, { passive: true })
+    return () => window.removeEventListener('scroll', saveScroll)
+  }, [saveScroll])
 
   return (
     <div className="page">
@@ -304,7 +120,14 @@ export default function App() {
 
               <div className="hero__links" role="list">
                 {profile.links.map((l) => (
-                  <a key={l.label} className="pill" href={l.href} role="listitem" target={l.href.startsWith('http') ? '_blank' : undefined} rel={l.href.startsWith('http') ? 'noreferrer' : undefined}>
+                  <a
+                    key={l.label}
+                    className="pill"
+                    href={l.href}
+                    role="listitem"
+                    target={l.href.startsWith('http') ? '_blank' : undefined}
+                    rel={l.href.startsWith('http') ? 'noreferrer' : undefined}
+                  >
                     <Icon name={l.icon} />
                     <span className="pill__k">{l.label}</span>
                     <span className="pill__v">{l.value}</span>
@@ -375,7 +198,7 @@ export default function App() {
             <div>
               <h2 className="h2">个人介绍</h2>
               <p className="sub">
-                我偏爱把界面当作“阅读体验”：标题、段落、注释、留白，都是节奏。
+                我偏爱把界面当作"阅读体验"：标题、段落、注释、留白，都是节奏。
               </p>
             </div>
           </div>
@@ -460,11 +283,7 @@ export default function App() {
 
           <div className="works">
             {works.map((w) => (
-              <button
-                key={w.id}
-                className="work"
-                onClick={() => setActiveWorkId(w.id)}
-              >
+              <Link key={w.id} className="work" to={`/work/${w.id}`}>
                 <div className="work__cover">
                   <img src={w.cover} alt={w.title} loading="lazy" />
                 </div>
@@ -482,7 +301,7 @@ export default function App() {
                 <div className="work__cta">
                   查看细节 <Icon name="arrow" />
                 </div>
-              </button>
+              </Link>
             ))}
           </div>
         </section>
@@ -500,18 +319,18 @@ export default function App() {
 
           <div className="notes">
             {notes.map((n) => (
-              <details key={n.id} className="note">
-                <summary className="note__sum">
+              <Link key={n.id} className="note note--link" to={`/note/${n.id}`}>
+                <div className="note__sum">
                   <span className="note__k">{n.kicker}</span>
                   <span className="note__t">{n.title}</span>
                   <span className="note__m" aria-hidden="true">
-                    ＋
+                    →
                   </span>
-                </summary>
-                <div className="note__body">
+                </div>
+                <div className="note__preview">
                   <p>{n.body}</p>
                 </div>
-              </details>
+              </Link>
             ))}
           </div>
         </section>
@@ -545,55 +364,6 @@ export default function App() {
           </div>
         </footer>
       </main>
-
-      <Modal
-        title={activeWork?.title ?? '作品'}
-        open={!!activeWork}
-        onClose={() => setActiveWorkId(null)}
-        labelledBy={modalLabelId}
-      >
-        {activeWork ? (
-          <div className="workModal">
-            <div className="workModal__meta">
-              <div className="workModal__line">
-                <span className="workModal__k">年份</span>
-                <span className="workModal__v">{activeWork.year}</span>
-              </div>
-              <div className="workModal__line">
-                <span className="workModal__k">角色</span>
-                <span className="workModal__v">{activeWork.role}</span>
-              </div>
-              <div className="workModal__line">
-                <span className="workModal__k">标签</span>
-                <span className="workModal__v">
-                  {activeWork.tags.map((t) => (
-                    <Chip key={t}>{t}</Chip>
-                  ))}
-                </span>
-              </div>
-            </div>
-
-            <p className="workModal__sum">{activeWork.summary}</p>
-            <div className="workModal__grid">
-              <div className="card card--paper">
-                <div className="mini">亮点</div>
-                <ul className="bullets">
-                  {activeWork.highlights.map((h, i) => (
-                    <li key={i}>{h}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="card card--contrast">
-                <div className="mini">一个可复用的结论</div>
-                <p className="quote">
-                  把规则写成路径：让新同事先“做对一次”，再理解为什么。
-                </p>
-                <div className="quote__sig">— {profile.name}</div>
-              </div>
-            </div>
-          </div>
-        ) : null}
-      </Modal>
 
       <nav className="mobileDock" aria-label="移动端快速导航">
         <a href="#about">介绍</a>
