@@ -261,25 +261,27 @@ body {
 .hero {
   padding: 32px 0 48px;
   position: relative;
-  overflow: clip;
 }
 
 .hero::before {
   content: '';
   position: absolute;
-  inset: -60px -40px;
-  border-radius: 40px;
+  top: -80px;
+  bottom: -80px;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
   pointer-events: none;
   z-index: -1;
-  opacity: 0.55;
+  opacity: 0.6;
   background:
-    radial-gradient(ellipse 50% 60% at 20% 30%,
-      color-mix(in oklab, var(--a) 32%, transparent), transparent),
-    radial-gradient(ellipse 40% 50% at 75% 45%,
-      color-mix(in oklab, var(--c) 26%, transparent), transparent),
-    radial-gradient(ellipse 55% 40% at 50% 70%,
-      color-mix(in oklab, var(--b) 20%, transparent), transparent);
-  filter: blur(50px);
+    radial-gradient(ellipse 50% 60% at 22% 30%,
+      color-mix(in oklab, var(--a) 34%, transparent), transparent),
+    radial-gradient(ellipse 40% 50% at 76% 40%,
+      color-mix(in oklab, var(--c) 28%, transparent), transparent),
+    radial-gradient(ellipse 55% 45% at 50% 72%,
+      color-mix(in oklab, var(--b) 22%, transparent), transparent);
+  filter: blur(60px);
 }
 
 .hero__grid {
